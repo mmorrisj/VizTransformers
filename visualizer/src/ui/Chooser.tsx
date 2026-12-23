@@ -66,7 +66,7 @@ export function Chooser({ lesson, lessons }: { lesson: LessonHead; lessons: read
               ['Tickets right, lessons 7 and 8', size === 0 ? method.tickets : 'not tried'],
             ],
             code: method.code,
-            note: `The memory is for weights only: 2 bytes for each frozen weight and 16 for each one that trains. Values passing through come on top.`,
+            note: `The memory is for weights only: 2 bytes for each frozen weight and 16 for each one that trains. Values passing through come on top. The "Try first", "Possible" and "Poor fit" ratings are general guidance, not measurements.`,
           }}
         />
       </div>
