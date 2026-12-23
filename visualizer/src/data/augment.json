@@ -1,0 +1,126 @@
+{
+ "question": "On which day does Harlow Tools collect returns?",
+ "passages": [
+  {
+   "text": "Harlow Tools collects returns every Thursday.",
+   "cosine": 0.854
+  },
+  {
+   "text": "Harlow Tools repairs drills for two years.",
+   "cosine": 0.644
+  },
+  {
+   "text": "The shop opens at nine and closes at six.",
+   "cosine": 0.274
+  },
+  {
+   "text": "Gift cards can be used in any branch.",
+   "cosine": 0.063
+  },
+  {
+   "text": "Large orders are sent by road freight.",
+   "cosine": 0.202
+  }
+ ],
+ "best": 0,
+ "searchModel": "all-MiniLM-L6-v2",
+ "searchWidth": 384,
+ "days": [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday"
+ ],
+ "without": [0.053, 0.029, 0.0454, 0.018, 0.0383],
+ "with": [0.0008, 0.0039, 0.0105, 0.9475, 0.003],
+ "withoutTop": [
+  {
+   "text": " ",
+   "p": 0.178
+  },
+  {
+   "text": " day",
+   "p": 0.1165
+  },
+  {
+   "text": " year",
+   "p": 0.0594
+  },
+  {
+   "text": " week",
+   "p": 0.0592
+  },
+  {
+   "text": " Monday",
+   "p": 0.053
+  }
+ ],
+ "withTop": [
+  {
+   "text": " Thursday",
+   "p": 0.9475
+  },
+  {
+   "text": " Wednesday",
+   "p": 0.0105
+  },
+  {
+   "text": " week",
+   "p": 0.0056
+  },
+  {
+   "text": " four",
+   "p": 0.0045
+  },
+  {
+   "text": " ",
+   "p": 0.0041
+  }
+ ],
+ "prompt": [
+  "Har",
+  "low",
+  " Tools",
+  " collects",
+  " returns",
+  " every",
+  " Thursday",
+  ".\n",
+  "Question",
+  ":",
+  " On",
+  " which",
+  " day",
+  " does",
+  " Har",
+  "low",
+  " Tools",
+  " collect",
+  " returns",
+  "?\n",
+  "Answer",
+  ":",
+  " Every"
+ ],
+ "answerAt": 6,
+ "bareTokens": 15,
+ "attention": {
+  "block": 9,
+  "head": 13,
+  "shares": [0.0196, 0.001, 0.0, 0.0, 0.0002, 0.0003, 0.9765, 0.0002, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0003, 0.0005, 0.0, 0.0, 0.0, 0.0, 0.001, 0.0, 0.0001, 0.0]
+ },
+ "tool": {
+  "question": "Where is my order 1042?",
+  "name": "order_status",
+  "call": "<tool_call>\n{\"name\": \"order_status\", \"arguments\": {\"order_id\": \"1042\"}}\n</tool_call>",
+  "result": {
+   "status": "on the van",
+   "arrives": "Thursday"
+  },
+  "answer": "Your order 1042 has been placed on the van. It's expected to arrive on Thursday. Please check your delivery details for further information.",
+  "firstTokens": 175,
+  "secondTokens": 231
+ },
+ "contextWindow": 32768
+}

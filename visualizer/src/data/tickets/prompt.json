@@ -1,0 +1,43 @@
+{
+ "teams": [
+  "Billing",
+  "Shipping",
+  "Technical",
+  "Account"
+ ],
+ "tries": [
+  {
+   "name": "The ticket alone",
+   "tokens": 0,
+   "right": 0,
+   "of": 40,
+   "byTeam": [0, 0, 0, 0]
+  },
+  {
+   "name": "With an instruction",
+   "tokens": 16,
+   "right": 12,
+   "of": 40,
+   "byTeam": [4, 0, 8, 0]
+  },
+  {
+   "name": "Instruction and 4 examples",
+   "tokens": 69,
+   "right": 22,
+   "of": 40,
+   "byTeam": [7, 0, 8, 7]
+  },
+  {
+   "name": "Instruct model, instruction",
+   "tokens": 16,
+   "right": 10,
+   "of": 40,
+   "byTeam": [10, 0, 0, 0]
+  }
+ ],
+ "general": 3.362,
+ "example": {
+  "ticket": "The box came but one item is not in it.",
+  "team": "Shipping"
+ }
+}
