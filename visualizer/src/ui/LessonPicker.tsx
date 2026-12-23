@@ -1,4 +1,4 @@
-import type { LessonScript } from '../lessons/types';
+import type { LessonHead } from '../lessons/types';
 
 /** The address that opens a lesson. */
 export const lessonAddress = (id: string) => `?lesson=${id}`;
@@ -7,7 +7,7 @@ export const lessonAddress = (id: string) => `?lesson=${id}`;
 export const HOME_ADDRESS = '?';
 
 /** A plain list for moving between lessons, with a link back to the landing page. */
-export function LessonPicker({ lessons, current }: { lessons: readonly LessonScript[]; current: string }) {
+export function LessonPicker({ lessons, current }: { lessons: readonly LessonHead[]; current: string }) {
   return (
     <label className="picker">
       <span className="picker-row">

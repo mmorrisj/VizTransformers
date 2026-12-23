@@ -15,7 +15,7 @@ export const hues = {
   attention: '#D98BB9',
   /** The token the current step follows. */
   focus: '#F0E442',
-  /** Weights that are training. Not used until the lessons on fine-tuning. */
+  /** Weights that are training. Used in the lessons on training and fine-tuning. */
   training: '#E69F00',
 } as const;
 
@@ -29,6 +29,8 @@ export const neutrals = {
   weightsEdge: '#B8C4D9',
   /** The part of a vector's bars below zero. */
   tokenBelow: '#3F7FB5',
+  /** The part of a change's bars below zero. */
+  trainingBelow: '#A86F00',
   tile: '#12233D',
   ringTrack: '#2A3550',
   text: '#F2F5FA',

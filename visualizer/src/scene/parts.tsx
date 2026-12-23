@@ -8,6 +8,9 @@ import { arcPoint } from './layout';
 
 /** One component for each picture in the design's table. They draw what they are given and hold no state. */
 
+/** A colour part of the way from one to another. */
+const blend = (from: string, to: string, p: number) => (p <= 0 ? from : `#${new Color(from).lerp(new Color(to), Math.min(1, p)).getHexString()}`);
+
 const TEXT_PIXELS = 96;
 const drawn = new Map<string, { texture: CanvasTexture; aspect: number }>();
 
@@ -83,18 +86,26 @@ export function Tile({ text, width, position, opacity = 1, focus = 0, scale = 1,
  * A vector: one bar per number, up for positive and down for negative. Bars are
  * scaled so the largest number in this vector fills the height, unless `max` is given.
  */
-export function Vector({ values, position, width = sizes.vector.width, height = sizes.vector.height, opacity = 1, max }: {
+/** Bars above and below zero. Blue for data; grey for a few numbers out of a weight matrix; amber for a change made to them. */
+const TONES = {
+  data: [palette.token, palette.tokenBelow],
+  weights: [palette.weightsEdge, palette.weights],
+  training: [palette.training, palette.trainingBelow],
+} as const;
+
+export function Vector({ values, position, width = sizes.vector.width, height = sizes.vector.height, opacity = 1, max, tone = 'data' }: {
   values: readonly number[];
   position: Vec3;
   width?: number;
   height?: number;
   opacity?: number;
   max?: number;
+  tone?: keyof typeof TONES;
 }) {
   const bars = useRef<InstancedMesh>(null);
   const { depth, fill, baseline } = sizes.vector;
   const top = max ?? Math.max(...values.map(Math.abs), 1e-9);
-  const colours = useMemo(() => ({ above: new Color(palette.token), below: new Color(palette.tokenBelow) }), []);
+  const colours = useMemo(() => ({ above: new Color(TONES[tone][0]), below: new Color(TONES[tone][1]) }), [tone]);
   useLayoutEffect(() => {
     const mesh = bars.current;
     if (!mesh) return;
@@ -123,13 +134,14 @@ export function Vector({ values, position, width = sizes.vector.width, height = 
   );
 }
 
-/** Weights: a solid slab. `lit` brightens it while vectors pass through. */
-export function Slab({ size, position, opacity = 1, solid = false, lit = 0 }: {
+/** Weights: a solid slab. `lit` brightens it while vectors pass through. `training` turns it amber, with a thicker edge. */
+export function Slab({ size, position, opacity = 1, solid = false, lit = 0, training = 0 }: {
   size: Vec3;
   position: Vec3;
   opacity?: number;
   solid?: boolean;
   lit?: number;
+  training?: number;
 }) {
   if (opacity <= 0) return null;
   const { weights, weightsSolid, edge } = look.opacity;
@@ -137,9 +149,31 @@ export function Slab({ size, position, opacity = 1, solid = false, lit = 0 }: {
   return (
     <mesh position={[...position]}>
       <boxGeometry args={[...size]} />
-      <Glow colour={palette.weights} strength={quiet + (bright - quiet) * lit} opacity={opacity * (solid ? weightsSolid : weights)} />
-      <Edges color={palette.weightsEdge} transparent opacity={opacity * edge * (0.6 + 0.4 * lit)} lineWidth={sizes.edge} />
+      <Glow colour={blend(palette.weights, palette.training, training)} strength={quiet + (bright - quiet) * Math.max(lit, training * 0.8)} opacity={opacity * (solid ? weightsSolid : weights)} />
+      <Edges color={blend(palette.weightsEdge, palette.training, training)} transparent opacity={opacity * Math.min(1, edge * (0.6 + 0.4 * lit) + 0.4 * training)} lineWidth={sizes.edge * (1 + training)} />
     </mesh>
+  );
+}
+
+/** A score: one cell for each held-out ticket, a column for each team. Filled means the model got it right. */
+export function ScoreGrid({ byTeam, x, y, opacity = 1, fill = 1 }: { byTeam: readonly number[]; x: number; y: number; opacity?: number; /** How much of the count has been filled in, 0 to 1. */ fill?: number }) {
+  const { cell, size, rows } = sizes.score;
+  if (opacity <= 0) return null;
+  return (
+    <>
+      {byTeam.flatMap((right, team) =>
+        Array.from({ length: rows }, (_, i) => {
+          const on = i < Math.round(right * fill);
+          return (
+            <mesh key={`${team}-${i}`} position={[x + (team - (byTeam.length - 1) / 2) * cell, y + i * cell, 0]}>
+              <boxGeometry args={[size, size, 0.08]} />
+              <meshBasicMaterial color={on ? palette.text : palette.background} transparent opacity={opacity * (on ? 0.92 : 0.35)} toneMapped={false} />
+              <Edges color={palette.textMuted} transparent opacity={opacity * 0.7} lineWidth={sizes.edge} />
+            </mesh>
+          );
+        }),
+      )}
+    </>
   );
 }
 

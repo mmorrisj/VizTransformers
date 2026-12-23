@@ -2,12 +2,12 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { look, sizes, timings } from '../theme';
 import { calmTime } from '../timeline/reducedMotion';
-import { lessons, planned } from './index';
+import { lessons, played } from './index';
 
 /** The free area between the panels, from the narrowest shape we support to a wide window. */
 const ASPECTS = [look.camera.referenceAspect, 1.55, 2];
 
-describe.each(lessons.map((l) => [l.title, l] as const))('%s', (_, lesson) => {
+describe.each(played.map((l) => [l.title, l] as const))('%s', (_, lesson) => {
   const { steps, duration } = lesson;
   const ends = steps.map((_, i) => steps[i + 1]?.at ?? duration);
 
@@ -26,7 +26,9 @@ describe.each(lessons.map((l) => [l.title, l] as const))('%s', (_, lesson) => {
 
   it('uses no banned words, emoji or missing values', () => {
     const text = JSON.stringify(steps) + lesson.principle + lesson.summary;
-    expect(text).not.toMatch(/beginner|undefined|NaN|\bnull\b|\p{Extended_Pictographic}/iu);
+    expect(text).not.toMatch(/beginner|undefined|\bnull\b|\p{Extended_Pictographic}/iu);
+    // Matched by case, because a line break before "Answer" is written \\nAn.
+    expect(text).not.toMatch(/NaN/);
   });
 
   it('keeps code narrow enough for the side panel', () => {
@@ -68,7 +70,7 @@ describe.each(lessons.map((l) => [l.title, l] as const))('%s', (_, lesson) => {
   });
 });
 
-it('numbers lessons without a gap, built and planned together', () => {
-  const numbers = [...lessons, ...planned].map((l) => Number(/^Lesson (\d+): /.exec(l.title)![1]));
+it('numbers lessons without a gap', () => {
+  const numbers = lessons.map((l) => Number(/^Lesson (\d+): /.exec(l.title)![1]));
   expect(numbers).toEqual(numbers.map((_, i) => i + 1));
 });

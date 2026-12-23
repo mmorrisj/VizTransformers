@@ -12,7 +12,8 @@ describe('finding a lesson from the address', () => {
   });
   it('knows which lesson comes next, and that the last has none', () => {
     expect(lessonAfter(lessons, 'the-whole-model')?.id).toBe('tokens-and-embeddings');
-    expect(lessonAfter(lessons, 'attention')).toBeUndefined();
+    expect(lessonAfter(lessons, 'attention')?.id).toBe('inside-a-block');
+    expect(lessonAfter(lessons, 'choose-your-change')).toBeUndefined();
     expect(lessonAfter(lessons, 'nope')).toBeUndefined();
   });
 });

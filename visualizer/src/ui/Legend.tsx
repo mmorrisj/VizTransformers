@@ -6,6 +6,8 @@ const FORMS: Record<FormId, { name: string; cue: string }> = {
   weights: { name: 'Weights', cue: 'grey slabs, the same for every input' },
   odds: { name: 'Next-token odds', cue: 'green bars, taller is likelier' },
   attention: { name: 'Attention', cue: 'an arc, thicker for a larger share' },
+  training: { name: 'Training', cue: 'amber, weights being changed' },
+  score: { name: 'Held-out tickets', cue: 'a filled square is a right answer' },
   focus: { name: 'Token in focus', cue: 'a yellow outline' },
 };
 
@@ -16,7 +18,14 @@ function Icon({ form }: { form: FormId }) {
       {form === 'token' && <rect x="2" y="6" width="18" height="10" rx="1.5" />}
       {form === 'focus' && <rect x="2" y="6" width="18" height="10" rx="1.5" />}
       {form === 'vector' && <path d="M3 11V5M7 11v6M11 11V3M15 11v4M19 11V7" />}
-      {form === 'weights' && <path d="M2 13l5-5h13l-5 5zM2 13h13v3H2zM15 13l5-5v3l-5 5z" />}
+      {form === 'score' && (
+        <>
+          <rect x="3" y="11" width="7" height="7" />
+          <rect className="hollow" x="12" y="11" width="7" height="7" />
+          <rect x="3" y="3" width="7" height="7" transform="translate(0 -1)" />
+        </>
+      )}
+      {(form === 'weights' || form === 'training') && <path d="M2 13l5-5h13l-5 5zM2 13h13v3H2zM15 13l5-5v3l-5 5z" />}
       {form === 'odds' && <path d="M5 19V4M11 19v-9M17 19v-4" />}
       {form === 'attention' && <path d="M3 17C5 4 17 4 19 17" />}
     </svg>

@@ -1,5 +1,6 @@
-import { lessons } from './lessons';
+import { chooser, lessons, played } from './lessons';
 import { findLesson, lessonAfter } from './lessons/find';
+import { Chooser } from './ui/Chooser';
 import { LandingPage } from './ui/LandingPage';
 import { LessonPlayer } from './ui/LessonPlayer';
 import { NoWebGL, webglAvailable } from './ui/NoWebGL';
@@ -13,5 +14,7 @@ export function App() {
   // The landing page is plain text, so it works even where the 3D scene cannot.
   if (asked === null) return <LandingPage lessons={lessons} />;
   if (!canDraw) return <NoWebGL />;
-  return <LessonPlayer script={lesson} lessons={lessons} next={lessonAfter(lessons, lesson.id)} />;
+  const script = played.find((l) => l.id === lesson.id);
+  if (!script) return <Chooser lesson={chooser} lessons={lessons} />;
+  return <LessonPlayer script={script} lessons={lessons} next={lessonAfter(lessons, lesson.id)} />;
 }

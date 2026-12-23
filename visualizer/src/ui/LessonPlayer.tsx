@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
-import type { LessonScript } from '../lessons/types';
+import type { LessonHead, LessonScript } from '../lessons/types';
 import { LabelOverlay } from '../scene/labels/LabelOverlay';
 import { LabelProjector } from '../scene/labels/LabelProjector';
 import { DEFAULT_POSE, Stage } from '../scene/Stage';
@@ -31,7 +31,7 @@ function startFromAddress(playback: ReturnType<typeof createPlayback>): void {
  * Plays one lesson. Everything on screen is worked out from the script and the
  * current time, so the caption, the panel and the scene cannot fall out of step.
  */
-export function LessonPlayer({ script, lessons, next }: { script: LessonScript; lessons: readonly LessonScript[]; next?: LessonScript }) {
+export function LessonPlayer({ script, lessons, next }: { script: LessonScript; lessons: readonly LessonHead[]; next?: LessonHead }) {
   const playback = useMemo(() => {
     const store = createPlayback(script);
     startFromAddress(store);

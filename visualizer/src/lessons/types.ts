@@ -32,14 +32,18 @@ export interface Step {
   subjects?: readonly Vec3[];
 }
 
-export type FormId = 'token' | 'vector' | 'weights' | 'odds' | 'attention' | 'focus';
+export type FormId = 'token' | 'vector' | 'weights' | 'odds' | 'attention' | 'focus' | 'training' | 'score';
 
-export interface LessonScript {
+/** What every lesson has, whether or not it plays. */
+export interface LessonHead {
   id: string;
   /** "Lesson 2: Tokens and embeddings". */
   title: string;
   /** What the lesson shows, in one sentence. */
   principle: string;
+}
+
+export interface LessonScript extends LessonHead {
   /** Shown when the lesson ends: what the model did, in one sentence. */
   summary: string;
   duration: number;

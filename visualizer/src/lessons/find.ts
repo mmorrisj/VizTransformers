@@ -1,7 +1,7 @@
-import type { LessonScript } from './types';
+import type { LessonHead } from './types';
 
 /** A lesson's number, from its title ("Lesson 2: ..."), or undefined for one without a number. */
-export function lessonNumber(lesson: LessonScript): number | undefined {
+export function lessonNumber(lesson: LessonHead): number | undefined {
   const match = /^Lesson (\d+): /.exec(lesson.title);
   return match ? Number(match[1]) : undefined;
 }
@@ -11,7 +11,7 @@ export function lessonNumber(lesson: LessonScript): number | undefined {
  * title ("2" is Lesson 2, wherever it sits in the list). Anything else, or
  * nothing, gives the first lesson.
  */
-export function findLesson(lessons: readonly LessonScript[], asked: string | null): LessonScript {
+export function findLesson(lessons: readonly LessonHead[], asked: string | null): LessonHead {
   const byId = lessons.find((l) => l.id === asked);
   if (byId) return byId;
   const n = asked === null || asked.trim() === '' ? NaN : Number(asked);
@@ -19,7 +19,7 @@ export function findLesson(lessons: readonly LessonScript[], asked: string | nul
 }
 
 /** The lesson after this one, if there is one. */
-export function lessonAfter(lessons: readonly LessonScript[], id: string): LessonScript | undefined {
+export function lessonAfter(lessons: readonly LessonHead[], id: string): LessonHead | undefined {
   const i = lessons.findIndex((l) => l.id === id);
   return i < 0 ? undefined : lessons[i + 1];
 }

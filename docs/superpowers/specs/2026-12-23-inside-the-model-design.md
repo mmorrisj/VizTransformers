@@ -1,7 +1,7 @@
 # Inside the model: design
 
-**Status:** approved in conversation on 2026-12-23, for data scientists. Lessons 1 to 3 are built first,
-so the look can be reviewed before the rest.
+**Status:** approved in conversation on 2026-12-23, for data scientists. Lessons 1 to 3 were built
+first, so the look could be reviewed. All nine are now built.
 
 ## Intent
 

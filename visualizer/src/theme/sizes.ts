@@ -8,6 +8,8 @@ export const sizes = {
   odds: { width: 0.62, depth: 0.4, gap: 0.62, /** Height of a bar at 100%. */ full: 6 },
   /** Attention arcs: line width in pixels for a share of 0 and what a share of 1 adds. */
   arc: { min: 0.6, perShare: 11, liftPerUnit: 0.3, liftBase: 0.3, segments: 40, packet: 0.17 },
+  /** The grid of held-out tickets: the distance between cells, a cell's size, and tickets per team. */
+  score: { cell: 0.36, size: 0.28, rows: 10 },
   edge: 1,
   dots: { /** Above this many steps, the transport shows a count in place of dots. */ max: 12 },
   /** Labels, in pixels. */

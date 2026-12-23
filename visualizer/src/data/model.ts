@@ -8,8 +8,8 @@ export const n = words.length;
 export const focus = data.focus;
 export const m = data.model;
 
-/** 0.2509 as "25%". */
-export const percent = (p: number, digits = 0) => `${(p * 100).toFixed(digits)}%`;
+/** 0.2509 as "25%". The extra rounding stops 0.0045, which is 0.44999... when multiplied, from becoming 0.4%. */
+export const percent = (p: number, digits = 0) => `${Number((p * 100).toPrecision(12)).toFixed(digits)}%`;
 /** 494032768 as "494,032,768". */
 export const count = (v: number) => v.toLocaleString('en-US');
 /** 494032768 as "494.0 million". */

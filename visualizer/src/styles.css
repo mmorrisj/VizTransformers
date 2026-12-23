@@ -238,5 +238,21 @@ body {
 .icon-odds path { stroke: var(--c-odds); stroke-width: 4; }
 .icon-attention path { stroke: var(--c-attention); }
 
-.card-planned { opacity: 0.75; }
-.card-planned:hover { border-color: var(--c-panelBorder); }
+
+/* Legend icons for training weights and for the held-out tickets. */
+.icon-training path { fill: var(--c-training); stroke: var(--c-training); stroke-width: 0.7; }
+.icon-score rect { fill: var(--c-text); stroke: var(--c-textMuted); }
+.icon-score .hollow { fill: none; }
+
+/* Lesson 9: the goal and the model as lists, the methods as a row of buttons. */
+.chooser { display: flex; flex-direction: column; gap: var(--space-m); }
+.chooser-row { display: flex; flex-wrap: wrap; gap: var(--space-m); }
+.chooser-row .picker { flex: 1; min-width: var(--caption-min); }
+.methods { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-s); margin: 0; padding: 0; border: 0; }
+.methods legend { padding: 0 0 var(--space-xs); color: var(--c-textMuted); font-size: var(--text-s); }
+.method { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-s); border: var(--line) solid var(--c-panelBorder); border-radius: var(--radius); background: transparent; color: var(--c-text); font: inherit; text-align: left; cursor: pointer; }
+.method:hover, .method:focus-visible { border-color: var(--c-text); outline: none; }
+.method[aria-pressed='true'] { border-color: var(--c-focus); box-shadow: inset 0 0 0 var(--line) var(--c-focus); }
+.method strong { font-weight: 650; }
+.method span { color: var(--c-textMuted); font-size: var(--text-s); }
+.method .fit-first { color: var(--c-text); font-weight: 650; }
