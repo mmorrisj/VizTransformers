@@ -256,3 +256,17 @@ body {
 .method strong { font-weight: 650; }
 .method span { color: var(--c-textMuted); font-size: var(--text-s); }
 .method .fit-first { color: var(--c-text); font-weight: 650; }
+
+/* A student's own result, usually inside a notebook's output, so there are no side columns. */
+.landing-note { margin: 0 0 var(--space-m); max-width: var(--measure); color: var(--c-textMuted); line-height: 1.5; }
+.shown-head, .shown-dock { position: absolute; left: var(--space-l); right: var(--space-l); }
+.shown-head { top: var(--space-m); text-align: center; pointer-events: none; }
+.shown-head h1 { margin: 0; color: var(--c-textMuted); font-size: var(--text-s); font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; }
+.shown-head p { margin: var(--space-xs) 0 0; font-size: var(--text-caption); line-height: 1.4; text-wrap: balance; }
+.shown-dock { bottom: var(--space-m); display: flex; flex-direction: column; gap: var(--space-s); }
+.shown-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-m); }
+.shown-controls .view-controls { margin-left: auto; }
+.shown-slider { flex: 1; min-width: var(--caption-min); }
+.shown .legend { padding: var(--space-s) var(--space-m); }
+.shown .legend h2 { display: none; }
+.shown .legend ul { flex-direction: row; flex-wrap: wrap; gap: var(--space-s) var(--space-l); }

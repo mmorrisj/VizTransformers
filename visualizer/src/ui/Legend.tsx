@@ -7,7 +7,7 @@ const FORMS: Record<FormId, { name: string; cue: string }> = {
   odds: { name: 'Next-token odds', cue: 'green bars, taller is likelier' },
   attention: { name: 'Attention', cue: 'an arc, thicker for a larger share' },
   training: { name: 'Training', cue: 'amber, weights being changed' },
-  score: { name: 'Held-out tickets', cue: 'a filled square is a right answer' },
+  score: { name: 'Held-out examples', cue: 'a filled square is a right answer' },
   focus: { name: 'Token in focus', cue: 'a yellow outline' },
 };
 

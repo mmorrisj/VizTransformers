@@ -155,14 +155,14 @@ export function Slab({ size, position, opacity = 1, solid = false, lit = 0, trai
   );
 }
 
-/** A score: one cell for each held-out ticket, a column for each team. Filled means the model got it right. */
-export function ScoreGrid({ byTeam, x, y, opacity = 1, fill = 1 }: { byTeam: readonly number[]; x: number; y: number; opacity?: number; /** How much of the count has been filled in, 0 to 1. */ fill?: number }) {
+/** A score: one cell for each held-out example, a column for each label. Filled means the model got it right. */
+export function ScoreGrid({ byTeam, of, x, y, opacity = 1, fill = 1 }: { byTeam: readonly number[]; /** How many there are in each column. The tickets have the same number for every team. */ of?: readonly number[]; x: number; y: number; opacity?: number; /** How much of the count has been filled in, 0 to 1. */ fill?: number }) {
   const { cell, size, rows } = sizes.score;
   if (opacity <= 0) return null;
   return (
     <>
       {byTeam.flatMap((right, team) =>
-        Array.from({ length: rows }, (_, i) => {
+        Array.from({ length: of?.[team] ?? rows }, (_, i) => {
           const on = i < Math.round(right * fill);
           return (
             <mesh key={`${team}-${i}`} position={[x + (team - (byTeam.length - 1) / 2) * cell, y + i * cell, 0]}>
