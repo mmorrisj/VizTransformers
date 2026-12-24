@@ -36,7 +36,8 @@ print(BLOCKS, "blocks with", HEADS, "heads each")
 # ## Your sentence
 #
 # **Change this.** `LOOK_FROM` is the word that needs information, such as a pronoun. `LOOK_AT` is the word you think
-# it should take that information from, and it must come earlier.
+# it should take that information from, and it must come earlier. Keep the sentence to 24 tokens or fewer, the
+# most that the 3D view accepts. A common word is usually one token, and a rare one can be several.
 
 # %%
 SENTENCE = "The nurse washed the blanket because it was very"
@@ -66,6 +67,7 @@ def place(word, tokens):
 tokens, shares, odds = read(SENTENCE)
 a, b = place(LOOK_FROM, tokens), place(LOOK_AT, tokens)
 assert b < a, "LOOK_AT must come before LOOK_FROM"
+assert len(tokens) <= 24, f"The sentence is {len(tokens)} tokens long. Use 24 or fewer."
 print(tokens)
 print("shares:", tuple(shares.shape))
 
@@ -96,8 +98,9 @@ def strongest(linked, k=5):
     return [(int(p) // HEADS, int(p) % HEADS, float(v)) for v, p in zip(values, places)]
 
 
-for block, head, share in strongest(linked):
-    print(f"block {block:2}, head {head:2}: {share:.0%}")
+# Not named block and head: those are the head you test below, and running this again must not change them.
+for blk, h, share in strongest(linked):
+    print(f"block {blk:2}, head {h:2}: {share:.0%}")
 
 # %% [markdown]
 # ## View it

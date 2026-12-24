@@ -4,7 +4,8 @@
 A source file is ordinary Python. A line `# %%` starts a code cell and
 `# %% [markdown]` starts a text cell whose lines are comments. A line
 `# include: show.py` is replaced by that file, so notebooks that share code
-still work on their own in Colab.
+still work on their own in Colab. A line `# accelerator: GPU` before the first
+cell makes Colab open the notebook with a GPU.
 
     python exercises/make_notebooks.py          write the notebooks
     python exercises/make_notebooks.py --check  fail if a notebook is out of date
@@ -38,10 +39,11 @@ def cells(source):
 
 
 def notebook(source):
+    gpu = "# accelerator: GPU" in source.split("# %%")[0].splitlines()
     book = {
         "cells": cells(source),
         "metadata": {
-            "accelerator": "GPU",
+            **({"accelerator": "GPU"} if gpu else {}),
             "colab": {"provenance": []},
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python"},

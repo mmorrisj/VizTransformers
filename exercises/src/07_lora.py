@@ -1,3 +1,4 @@
+# accelerator: GPU
 # %% [markdown]
 # # Exercise 7: Fine-tune with LoRA
 #
@@ -198,11 +199,12 @@ show("tuning", {
 # %% [markdown]
 # ## Try one change
 #
-# **Change this.** Pick one setting to change, predict what it will do, then run the cell. For example, a rate ten
-# times higher (`rate=5e-3`), or one pass over the examples (`passes=1`).
+# **Change this.** Start from the settings of the Rank 16 run (`rank=16, rate=5e-4, passes=5`) and change only one, so
+# that any difference comes from that setting. Predict what it will do, then run the cell. The example uses a rate ten
+# times higher. You could try one pass over the examples instead (`passes=1`).
 
 # %%
-mine = train("Mine", rank=8, rate=5e-3)
+mine = train("Mine", rank=16, rate=5e-3)
 print(f"other text: {mine['general'][0]:.2f} before, {mine['general'][1]:.2f} after")
 
 # %%
