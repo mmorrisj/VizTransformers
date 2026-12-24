@@ -15,15 +15,20 @@
 # %% [markdown]
 # ## Set up
 #
-# The model download is about 1 GB.
+# The model download is about 1 GB. It is public, so you do not need a Hugging Face account or token. You can ignore
+# warnings about unauthenticated requests or an incompatible version of torchao, which is not used here.
 
 # %%
 # %pip install -q "transformers>=4.56" peft
 
 # %%
 import json
+import os
 import random
 import urllib.request
+
+# Stops Colab asking for access to a saved token. This must come before the transformers import.
+os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
 
 import torch
 import torch.nn.functional as F

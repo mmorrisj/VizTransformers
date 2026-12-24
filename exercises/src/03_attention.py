@@ -12,12 +12,18 @@
 # %% [markdown]
 # ## Set up
 #
-# The model download is about 1 GB.
+# The model download is about 1 GB. It is public, so you do not need a Hugging Face account or token. You can ignore a
+# warning about unauthenticated requests.
 
 # %%
 # %pip install -q "transformers>=4.56"
 
 # %%
+import os
+
+# Stops Colab asking for access to a saved token. This must come before the transformers import.
+os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
+
 import torch
 import matplotlib.pyplot as plt
 from transformers import AutoModelForCausalLM, AutoTokenizer
