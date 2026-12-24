@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
+import { exerciseAddress, exerciseFor } from '../lessons/exercises';
 import type { LessonHead, LessonScript } from '../lessons/types';
 import { LabelOverlay } from '../scene/labels/LabelOverlay';
 import { LabelProjector } from '../scene/labels/LabelProjector';
@@ -32,6 +33,7 @@ function startFromAddress(playback: ReturnType<typeof createPlayback>): void {
  * current time, so the caption, the panel and the scene cannot fall out of step.
  */
 export function LessonPlayer({ script, lessons, next }: { script: LessonScript; lessons: readonly LessonHead[]; next?: LessonHead }) {
+  const exercise = exerciseFor(script.id);
   const playback = useMemo(() => {
     const store = createPlayback(script);
     startFromAddress(store);
@@ -87,6 +89,7 @@ export function LessonPlayer({ script, lessons, next }: { script: LessonScript; 
             summary={script.summary}
             next={next && { title: next.title, href: lessonAddress(next.id) }}
             onReplay={() => playback.getState().play()}
+            exercise={exercise && { title: exercise.title.split(':')[0], href: exerciseAddress(exercise) }}
           />
         ) : (
           <CaptionPanel step={step} index={stepIndex} count={steps.length} />

@@ -1,4 +1,5 @@
 import { played } from '../lessons';
+import { exerciseAddress, exercises } from '../lessons/exercises';
 import type { LessonHead } from '../lessons/types';
 import { data } from '../data/model';
 import { lessonAddress } from './LessonPicker';
@@ -9,7 +10,7 @@ function splitTitle(title: string): { label: string; name: string } {
   return { label, name: rest.join(': ') };
 }
 
-/** The first page: every lesson. */
+/** The first page: every lesson, and the exercises that go with them. */
 export function LandingPage({ lessons }: { lessons: readonly LessonHead[] }) {
   return (
     <main className="landing">
@@ -39,6 +40,26 @@ export function LandingPage({ lessons }: { lessons: readonly LessonHead[] }) {
             );
           })}
         </ol>
+      </section>
+      <section aria-labelledby="exercises-heading">
+        <h2 id="exercises-heading">Exercises</h2>
+        <p className="landing-note">These notebooks run the real model in Google Colab, then show your own results in 3D here. You need a Google account.</p>
+        <ul className="cards">
+          {exercises.map((e) => {
+            const { label, name } = splitTitle(e.title);
+            return (
+              <li key={e.file}>
+                <a className="panel card" href={exerciseAddress(e)} target="_blank" rel="noreferrer">
+                  <span className="card-label">
+                    {label} · about {e.minutes} minutes
+                  </span>
+                  <span className="card-name">{name}</span>
+                  <span className="card-principle">{e.text}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </section>
     </main>
   );

@@ -19,6 +19,16 @@ explains the choices behind them.
 | 8. Augmenting | Retrieval, examples in the prompt and tool calls, with no weight changed |
 | 9. Choose your change | Pick a goal, a method and a model size, and see what trains and the memory it takes |
 
+## Exercises
+
+Notebooks for Google Colab, where students run the real model on their own text and then see their own
+result in 3D. The lesson site lists them, and [exercises/](exercises/README.md) explains how they work.
+
+| Notebook | Goes with |
+|---|---|
+| `03-attention.ipynb` | Lesson 3. Find heads that link two words, then test whether the model needs them |
+| `07-lora.ipynb` | Lesson 7. Train LoRA three ways, then sort text into labels of your own |
+
 ## Run it
 
 You need Node 20.19 or newer.
@@ -72,8 +82,10 @@ needs changes to the lessons.
 |---|---|
 | `visualizer/src/lessons/` | One file per lesson: captions, side panel, camera and steps. Lesson 9's choices are in `methods.ts` |
 | `visualizer/src/scene/` | The drawings. `parts.tsx` has one component for each picture (token, vector, weights, odds, attention) |
+| `visualizer/src/show/` | The page that shows a student's own result, opened from a notebook |
 | `visualizer/src/theme/` | Colours, sizes and durations |
 | `visualizer/src/timeline/`, `ui/` | The player, adapted from AgentSwarmViz |
+| `exercises/` | The Colab notebooks and the plain-text sources they are made from |
 | `visualizer/src/data/` | The recorded model data, and small helpers that read it |
 
 Each scene depends only on the time, so playing, seeking and stepping back give the same picture.

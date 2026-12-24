@@ -23,3 +23,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Check that the notebooks match their sources
+        working-directory: .
+        run: python3 exercises/make_notebooks.py --check
