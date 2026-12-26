@@ -23,13 +23,13 @@ export function tuningPose(r: TuningResult) {
 }
 
 export function ShownTuning({ result: r, stage }: { result: TuningResult; stage: number }) {
-  const most = Math.max(...r.runs.map((x) => x.weights));
+  const most = Math.max(1, ...r.runs.map((x) => x.weights));
   return (
     <>
       {r.runs.map((run, i) => (
         <group key={i}>
           <ScoreGrid byTeam={at(r, i, stage).right} of={r.heldOut} x={runX(r, i)} y={0} />
-          <Slab solid size={[Math.max(0.04, (run.weights / most) * (pitch(r) - 1.2)), 0.22, 0.4]} position={[runX(r, i), SLAB_Y, 0]} training={1} />
+          {run.weights > 0 && <Slab solid size={[Math.max(0.04, (run.weights / most) * (pitch(r) - 1.2)), 0.22, 0.4]} position={[runX(r, i), SLAB_Y, 0]} training={1} />}
         </group>
       ))}
     </>
@@ -44,10 +44,10 @@ export function shownTuningLabels(r: TuningResult, stage: number): SceneLabel[] 
     const right = now.right.reduce((a, b) => a + b, 0);
     const share = run.weights / r.total;
     return [
-      { id: `score-${i}`, kind: 'value', anchor: [x, tallest(r) + 0.15, 0], text: `${right} of ${of} right, ${now.step ? `step ${now.step}` : 'before training'}` },
+      { id: `score-${i}`, kind: 'value', anchor: [x, tallest(r) + 0.15, 0], text: `${right} of ${of} right${run.weights === 0 ? '' : now.step ? `, step ${now.step}` : ', before training'}` },
       ...r.labels.map((_, k): SceneLabel => ({ id: `column-${i}-${k}`, kind: 'value', anchor: [x + (k - (r.labels.length - 1) / 2) * cell, -0.42, 0], text: String(k + 1) })),
       { id: `name-${i}`, kind: 'value', anchor: [x, -1.15, 0], text: run.name },
-      { id: `weights-${i}`, kind: 'name', anchor: [x, SLAB_Y - 0.2, 0], text: `${count(run.weights)} weights (${percent(share, share < 0.0005 ? 4 : 2)})` },
+      { id: `weights-${i}`, kind: 'name', anchor: [x, SLAB_Y - 0.2, 0], text: run.weights === 0 ? 'No weights trained' : `${count(run.weights)} weights (${percent(share, share < 0.0005 ? 4 : 2)})` },
     ];
   });
 }
