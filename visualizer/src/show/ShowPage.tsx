@@ -9,8 +9,9 @@ import { Legend } from '../ui/Legend';
 import { useCovered } from '../ui/useCovered';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ViewControls } from '../ui/ViewControls';
-import { openResult, type AttentionResult, type Result, type TuningResult } from './result';
+import { openResult, type AttentionResult, type OddsResult, type Result, type TuningResult } from './result';
 import { attentionPose, ShownAttention, shownAttentionLabels } from './ShownAttention';
+import { oddsPose, ShownOdds, shownOddsLabels } from './ShownOdds';
 import { ShownTuning, shownTuningLabels, stages, tuningPose } from './ShownTuning';
 
 /** True in a notebook's output. There, the wheel must scroll the notebook, not zoom the picture. */
@@ -62,6 +63,17 @@ function Menu({ label, value, count, onChange }: { label: string; value: number;
   );
 }
 
+/** Moves through the recorded stages. Left out when there is only one. */
+function Slider({ text, last, value, onChange }: { text: string; last: number; value: number; onChange: (v: number) => void }) {
+  if (last === 0) return null;
+  return (
+    <label className="picker shown-slider">
+      {text}
+      <input type="range" className="scrubber" min={0} max={last} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
 function AttentionPage({ result }: { result: AttentionResult }) {
   const [block, setBlock] = useState(result.block);
   const [head, setHead] = useState(result.head);
@@ -92,23 +104,39 @@ function TuningPage({ result }: { result: TuningResult }) {
   const labels = useMemo(() => shownTuningLabels(result, stage), [result, stage]);
   return (
     <Frame
-      title={`Your training runs on ${result.model}`}
+      title={`Your results on ${result.model}`}
       text={`Columns: ${result.labels.map((x, i) => `${i + 1} ${x}`).join(', ')}. The amber slab is longer when more weights train.`}
       pose={pose}
       forms={['score', 'training']}
       scene={<ShownTuning result={result} stage={stage} />}
       labels={labels}
       controls={
-        <label className="picker shown-slider">
-          Training so far: {stage === 0 ? 'none' : stage === last ? 'finished' : `score ${stage} of ${last}`}
-          <input type="range" className="scrubber" min={0} max={last} step={1} value={stage} onChange={(e) => setStage(Number(e.target.value))} />
-        </label>
+        <Slider text={`Training so far: ${stage === 0 ? 'none' : stage === last ? 'finished' : `score ${stage} of ${last}`}`} last={last} value={stage} onChange={setStage} />
       }
     />
   );
 }
 
-/** `?show=attention#…` or `?show=tuning#…`, opened from an exercise notebook. */
+function OddsPage({ result }: { result: OddsResult }) {
+  const last = result.stages.length - 1;
+  const [stage, setStage] = useState(last);
+  const pose = useMemo(() => oddsPose(result), [result]);
+  const labels = useMemo(() => shownOddsLabels(result, stage), [result, stage]);
+  const outlined = result.tokens !== undefined || result.panels.some((p) => p.mark?.some((x) => x !== null));
+  return (
+    <Frame
+      title={`${result.title}, ${result.model}`}
+      text={result.text}
+      pose={pose}
+      forms={['token', 'odds', ...(outlined ? (['focus'] as const) : [])]}
+      scene={<ShownOdds result={result} stage={stage} />}
+      labels={labels}
+      controls={<Slider text={result.stages[stage].replace(/^./, (c) => c.toUpperCase())} last={last} value={stage} onChange={setStage} />}
+    />
+  );
+}
+
+/** `?show=attention#…`, `?show=tuning#…` or `?show=odds#…`, opened from an exercise notebook. */
 export function ShowPage({ view }: { view: string }) {
   const [state, setState] = useState<{ result?: Result; problem?: string }>({});
   useEffect(() => {
@@ -130,5 +158,9 @@ export function ShowPage({ view }: { view: string }) {
     );
   }
   if (!state.result) return null;
-  return state.result.view === 'attention' ? <AttentionPage result={state.result} /> : <TuningPage result={state.result} />;
+  // Keyed by the address, so that a new result in the same tab starts from its own settings.
+  const key = window.location.hash;
+  if (state.result.view === 'attention') return <AttentionPage key={key} result={state.result} />;
+  if (state.result.view === 'odds') return <OddsPage key={key} result={state.result} />;
+  return <TuningPage key={key} result={state.result} />;
 }

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { exerciseAddress, exerciseFor } from '../lessons/exercises';
 import type { LessonHead } from '../lessons/types';
 import { goals, memoryBytes, methods, models, totalWeights, trainedWeights, type Fit, type GoalId, type MethodId } from '../lessons/methods';
 import { view } from '../lessons/views';
@@ -23,6 +24,7 @@ export function Chooser({ lesson, lessons }: { lesson: LessonHead; lessons: read
   const [goalId, setGoal] = useState<GoalId>(goals[0].id);
   const [methodId, setMethod] = useState<MethodId>('retrieval');
   const [size, setSize] = useState(0);
+  const exercise = exerciseFor(lesson.id);
   const calm = useReducedMotion();
   const goal = goals.find((g) => g.id === goalId)!;
   const method = methods.find((x) => x.id === methodId)!;
@@ -51,6 +53,11 @@ export function Chooser({ lesson, lessons }: { lesson: LessonHead; lessons: read
           <h1>{lesson.title}</h1>
           <p>{lesson.principle}</p>
           <LessonPicker lessons={lessons} current={lesson.id} />
+          {exercise && (
+            <a className="toggle exercise-link" href={exerciseAddress(exercise)} target="_blank" rel="noreferrer">
+              {exercise.title}
+            </a>
+          )}
           <ViewControls calm={calm} />
         </header>
         <Legend forms={['token', 'weights', 'training']} />

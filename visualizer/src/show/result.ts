@@ -32,10 +32,35 @@ export interface TuningResult {
   runs: readonly TuningRun[];
 }
 
-export type Result = AttentionResult | TuningResult;
+/** One set of odds. Several stand side by side, and a slider moves all of them through the stages. */
+export interface OddsPanel {
+  name: string;
+  note?: string;
+  /** For each stage, the tokens shown and their odds. */
+  bars: readonly (readonly (readonly [string, number])[])[];
+  /** For each stage, the token to outline, if any. */
+  mark?: readonly (string | null)[];
+}
+
+export interface OddsResult {
+  view: 'odds';
+  model: string;
+  title: string;
+  text: string;
+  /** The text the odds follow, and for each stage the token being read. */
+  tokens?: readonly string[];
+  focus?: readonly number[];
+  stages: readonly string[];
+  panels: readonly OddsPanel[];
+}
+
+export type Result = AttentionResult | TuningResult | OddsResult;
 
 export const MAX_TOKENS = 24;
 export const MAX_RUNS = 4;
+export const MAX_PANELS = 4;
+/** Bars in one panel. */
+export const MAX_BARS = 8;
 /** Far more than any exercise sends. Stops a broken link from filling the memory. */
 const MAX_BYTES = 4_000_000;
 
@@ -65,6 +90,27 @@ export function readResult(view: string | null, raw: unknown): Result {
     );
     check(isIndex(r.block, r.shares.length) && isIndex(r.head, heads), 'That block or head does not exist in this model.');
     return { ...(r as object), view } as AttentionResult;
+  }
+  if (view === 'odds') {
+    check(isText(r.title) && typeof r.text === 'string' && r.text.length <= 160, 'The result has no title or description.');
+    const stages = r.stages;
+    check(isList(stages, 1, 100) && stages.every(isText), 'The result has no stages.');
+    if (r.tokens !== undefined) {
+      const tokens = r.tokens;
+      check(isList(tokens, 1, MAX_TOKENS) && tokens.every(isText), `The sentence must be 1 to ${MAX_TOKENS} tokens long. Try a shorter one.`);
+      check(isList(r.focus, stages.length, stages.length) && r.focus.every((i) => isIndex(i, tokens.length)), 'The sentence and the stages do not match.');
+    }
+    check(isList(r.panels, 1, MAX_PANELS), `Show 1 to ${MAX_PANELS} sets of odds at a time.`);
+    for (const p of r.panels as Record<string, unknown>[]) {
+      check(typeof p === 'object' && p !== null && isText(p.name) && (p.note === undefined || isText(p.note)), 'A set of odds has no name.');
+      check(
+        isList(p.bars, stages.length, stages.length) &&
+          p.bars.every((s) => isList(s, 1, MAX_BARS) && s.every((b) => isList(b, 2, 2) && isText(b[0]) && isNumber(b[1]) && b[1] <= 1.001)),
+        `Each set of odds needs 1 to ${MAX_BARS} tokens at every stage, with odds from 0 to 1.`,
+      );
+      check(p.mark === undefined || (isList(p.mark, stages.length, stages.length) && p.mark.every((x) => x === null || isText(x))), 'The outlined tokens do not match the stages.');
+    }
+    return { ...(r as object), view } as OddsResult;
   }
   check(view === 'tuning', 'This link asks for a view that does not exist.');
   check(isNumber(r.total) && r.total > 0, 'The number of weights is missing.');

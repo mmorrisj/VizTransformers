@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { exercises } from '../lessons/exercises';
-import { played } from '../lessons';
-import { openResult, readResult, type AttentionResult, type TuningResult } from './result';
+import { exerciseFor, exercises } from '../lessons/exercises';
+import { lessons } from '../lessons';
+import { openResult, readResult, type AttentionResult, type OddsResult, type TuningResult } from './result';
 import { shownAttentionLabels } from './ShownAttention';
+import { shownOddsLabels } from './ShownOdds';
 import { shownTuningLabels, stages } from './ShownTuning';
 
 /** The same packing as exercises/src/show.py. */
@@ -65,6 +66,13 @@ describe('the numbers beside the picture', () => {
     expect(shownAttentionLabels(r, 1, 1).map((l) => l.text)).toEqual(['100%']);
   });
 
+  it('shows a method that trains nothing without a step or a share', () => {
+    const r = readResult('tuning', { ...tuning, runs: [{ ...tuning.runs[1], weights: 0 }] }) as TuningResult;
+    const texts = shownTuningLabels(r, 0).map((l) => l.text);
+    expect(texts).toContain('1 of 8 right');
+    expect(texts).toContain('No weights trained');
+  });
+
   it('counts right answers, and leaves a shorter run on its last score', () => {
     const r = readResult('tuning', tuning) as TuningResult;
     expect(stages(r)).toBe(2);
@@ -74,10 +82,51 @@ describe('the numbers beside the picture', () => {
   });
 });
 
+describe('a set of odds', () => {
+  const odds = {
+    model: 'Test',
+    title: 'Title',
+    text: 'Text',
+    tokens: ['A', ' b'],
+    focus: [0, 1],
+    stages: ['one', 'two'],
+    panels: [{ name: 'p', note: 'n', bars: [[[' x', 0.004], [' y', 0.6]], [[' z', 0.0001]]], mark: [' y', null] }],
+  };
+  const bad = (change: object) => () => readResult('odds', { ...odds, ...change });
+  const panel = (change: object) => ({ panels: [{ ...odds.panels[0], ...change }] });
+
+  it('labels every bar at its stage, without rounding small odds to zero', () => {
+    const r = readResult('odds', odds) as OddsResult;
+    expect(shownOddsLabels(r, 0).map((l) => l.text)).toEqual(['0.4%', '60%', 'p', 'n']);
+    expect(shownOddsLabels(r, 1).map((l) => l.text)).toEqual(['under 0.1%', 'p', 'n']);
+  });
+
+  it('does not need a sentence, a note or an outline', () => {
+    const { tokens: _t, focus: _f, ...rest } = odds;
+    expect(() => readResult('odds', { ...rest, ...panel({ note: undefined, mark: undefined }) })).not.toThrow();
+  });
+
+  it('is turned away when it could not be drawn', () => {
+    expect(bad({ text: 'x'.repeat(161) })).toThrow(/title/);
+    expect(bad({ stages: [] })).toThrow(/stages/);
+    expect(bad({ focus: [0, 2] })).toThrow(/do not match/);
+    expect(bad({ tokens: Array(25).fill('a') })).toThrow(/shorter/);
+    expect(bad({ panels: Array(5).fill(odds.panels[0]) })).toThrow(/1 to 4/);
+    expect(bad(panel({ bars: [odds.panels[0].bars[0]] }))).toThrow(/every stage/);
+    expect(bad(panel({ bars: [[[' x', 2]], [[' x', 0]]] }))).toThrow(/odds from 0 to 1/);
+    expect(bad(panel({ mark: ['a'] }))).toThrow(/outlined/);
+  });
+});
+
 describe('exercises', () => {
+  it('cover every lesson', () => {
+    for (const l of lessons) expect(exerciseFor(l.id), l.id).toBeDefined();
+  });
+
+
   it('go with a lesson, and their notebooks exist', () => {
     for (const e of exercises) {
-      expect(played.map((l) => l.id)).toContain(e.lesson);
+      for (const id of e.lessons) expect(lessons.map((l) => l.id)).toContain(id);
       expect(JSON.parse(notebooks[`../../../exercises/${e.file}`]).nbformat).toBe(4);
     }
   });

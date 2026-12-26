@@ -26,8 +26,14 @@ result in 3D. The lesson site lists them, and [exercises/](exercises/README.md) 
 
 | Notebook | Goes with |
 |---|---|
+| `01-tokens.ipynb` | Lessons 1 and 2. Cut text into tokens, then see the odds after each one |
 | `03-attention.ipynb` | Lesson 3. Find heads that link two words, then test whether the model needs them |
+| `04-blocks.ipynb` | Lesson 4. Stop after each block and find where an answer first appears |
+| `05-sampling.ipynb` | Lesson 5. Change the temperature and top-p |
+| `06-training.ipynb` | Lesson 6. Train on one example at three rates and check other prompts |
 | `07-lora.ipynb` | Lesson 7. Train LoRA three ways, then sort text into labels of your own |
+| `08-passages.ipynb` | Lesson 8. Add a passage, then a false one |
+| `09-choose.ipynb` | Lesson 9. Test an instruction, examples and LoRA on one task |
 
 ## Run it
 

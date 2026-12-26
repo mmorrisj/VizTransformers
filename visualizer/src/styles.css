@@ -270,3 +270,4 @@ body {
 .shown .legend { padding: var(--space-s) var(--space-m); }
 .shown .legend h2 { display: none; }
 .shown .legend ul { flex-direction: row; flex-wrap: wrap; gap: var(--space-s) var(--space-l); }
+.exercise-link { align-self: flex-start; text-decoration: none; }
