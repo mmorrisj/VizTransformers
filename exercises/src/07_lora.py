@@ -38,6 +38,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 NAME = "Qwen/Qwen2.5-0.5B"
 device = "cuda" if torch.cuda.is_available() else "cpu"
 tok = AutoTokenizer.from_pretrained(NAME, padding_side="left")
+base = None  # lets go of an earlier copy, so that running this again does not hold two in memory
 base = AutoModelForCausalLM.from_pretrained(NAME, dtype=torch.float32).to(device)
 TOTAL = sum(p.numel() for p in base.parameters())
 print(f"{TOTAL:,} weights, on {device}")
@@ -57,6 +58,7 @@ with urllib.request.urlopen(TICKETS) as reply:
     tickets = json.load(reply)
 
 TRAIN, HELD_OUT = tickets["train"], tickets["heldOut"]
+ITEM = "Ticket"  # what each text is called in the prompt
 WORD = "Team"  # what the model is asked for
 
 # %% [markdown]
@@ -76,6 +78,7 @@ WORD = "Team"  # what the model is asked for
 #     "Praise": ["Best keyboard I have owned.", "..."],
 #     "Complaint": ["The hinge squeaks every time.", "..."],
 # }
+# ITEM = "Review"
 # WORD = "Kind"
 
 # %%
@@ -89,7 +92,7 @@ assert not shared, f"These texts are in both sets: {shared}"
 label_ids = torch.tensor([tok.encode(" " + x)[0] for x in LABELS], device=device)
 assert len(set(label_ids.tolist())) == len(LABELS), "Two labels start with the same token. Rename one."
 
-frame = lambda text: f"Ticket: {text}\n{WORD}:"
+frame = lambda text: f"{ITEM}: {text}\n{WORD}:"
 rows = lambda part: [(frame(x), i) for i, name in enumerate(LABELS) for x in part[name]]
 print(rows(HELD_OUT)[0][0], LABELS[0])
 
@@ -139,23 +142,25 @@ def train(name, rank, rate=5e-4, per_label=None, passes=5):
     model = get_peft_model(base, LoraConfig(r=rank, lora_alpha=2 * rank, target_modules=["q_proj", "k_proj", "v_proj", "o_proj"]))
     trained = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(trained, lr=rate, weight_decay=0.0)
-    examples = rows({k: v[:per_label] for k, v in TRAIN.items()})
-    run = {"name": name, "weights": sum(p.numel() for p in trained), "general": [general(model)], "scores": [{"step": 0, "right": score(model)}]}
-    step = 0
-    for _ in range(passes):
-        random.shuffle(examples)
-        for i in range(0, len(examples), 8):
-            part = examples[i:i + 8]
-            want = label_ids[[y for _, y in part]]
-            loss = F.cross_entropy(last_scores(model, [x for x, _ in part]), want)
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-            step += 1
-        run["scores"].append({"step": step, "right": score(model)})
-        print(f"{name}, step {step:3}: loss {loss.item():.3f}, {sum(run['scores'][-1]['right'])} right")
-    run["general"].append(general(model))
-    model.unload()  # takes the LoRA matrices off again, leaving the base model as it was
+    try:
+        examples = rows({k: v[:per_label] for k, v in TRAIN.items()})
+        run = {"name": name, "weights": sum(p.numel() for p in trained), "general": [general(model)], "scores": [{"step": 0, "right": score(model)}]}
+        step = 0
+        for _ in range(passes):
+            random.shuffle(examples)
+            for i in range(0, len(examples), 8):
+                part = examples[i:i + 8]
+                want = label_ids[[y for _, y in part]]
+                loss = F.cross_entropy(last_scores(model, [x for x, _ in part]), want)
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+                step += 1
+            run["scores"].append({"step": step, "right": score(model)})
+            print(f"{name}, step {step:3}: loss {loss.item():.3f}, {sum(run['scores'][-1]['right'])} right")
+        run["general"].append(general(model))
+    finally:
+        model.unload()  # takes the LoRA matrices off again, even if you stop the cell, leaving the base model as it was
     return run
 
 # %% [markdown]

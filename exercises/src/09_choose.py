@@ -23,6 +23,7 @@
 # %pip install -q "transformers>=4.56" peft
 
 # %%
+tuned = None  # the trained model made below, if this has run before
 # include: setup.py
 
 # %%
@@ -38,6 +39,7 @@
 
 # %%
 INSTRUCTION = "Sort each review by its topic: Price, Quality or Delivery."
+ITEM = "Review"  # what each text is called in the prompt
 WORD = "Topic"  # what the model is asked for
 
 TRAIN = {
@@ -96,7 +98,7 @@ def prompt(text, examples=0, order=0):
     """The instruction, some solved examples of each label if asked for, then the text to sort."""
     solved = [(x, name) for name in LABELS for x in TRAIN[name][:examples]]
     random.Random(order).shuffle(solved)  # each number gives a different order
-    return "\n".join([INSTRUCTION, *(f"Review: {x}\n{WORD}: {name}" for x, name in solved), f"Review: {text}\n{WORD}:"])
+    return "\n".join([INSTRUCTION, *(f"{ITEM}: {x}\n{WORD}: {name}" for x, name in solved), f"{ITEM}: {text}\n{WORD}:"])
 
 
 def last_scores(model, texts):
@@ -180,24 +182,30 @@ def train(rank=8, rate=5e-4, passes=5):
     tuned = get_peft_model(model, LoraConfig(r=rank, lora_alpha=2 * rank, target_modules=["q_proj", "k_proj", "v_proj", "o_proj"]))
     trained = [p for p in tuned.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(trained, lr=rate, weight_decay=0.0)
-    examples, scores, step = rows(TRAIN), [{"step": 0, "right": right(answers(tuned))}], 0
-    for _ in range(passes):
-        random.shuffle(examples)
-        for i in range(0, len(examples), 8):
-            part = examples[i:i + 8]
-            loss = torch.nn.functional.cross_entropy(last_scores(tuned, [prompt(x) for x, _ in part]), label_ids[[y for _, y in part]])
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-            step += 1
-        scores.append({"step": step, "right": right(answers(tuned))})
-        print(f"step {step:3}: loss {loss.item():.3f}, {sum(scores[-1]['right'])} right")
+    try:
+        examples, scores, step = rows(TRAIN), [{"step": 0, "right": right(answers(tuned))}], 0
+        for _ in range(passes):
+            random.shuffle(examples)
+            for i in range(0, len(examples), 8):
+                part = examples[i:i + 8]
+                loss = torch.nn.functional.cross_entropy(last_scores(tuned, [prompt(x) for x, _ in part]), label_ids[[y for _, y in part]])
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+                step += 1
+            scores.append({"step": step, "right": right(answers(tuned))})
+            print(f"step {step:3}: loss {loss.item():.3f}, {sum(scores[-1]['right'])} right")
+    except BaseException:
+        tuned.unload()  # if you stop the cell, takes the half-trained matrices off again
+        raise
     return tuned, scores, sum(p.numel() for p in trained)
 
 
 tuned, scores, weights = train()
-keep("LoRA", tuned, weights=weights, scores=scores)
-model = tuned.unload()  # takes the LoRA matrices off again, leaving the model as it was
+try:
+    keep("LoRA", tuned, weights=weights, scores=scores)
+finally:
+    model = tuned.unload()  # takes the LoRA matrices off again, leaving the model as it was
 
 # %% [markdown]
 # ## Compare
@@ -255,9 +263,9 @@ for order in range(4):
     print(f"shuffled, order {order}: {sum(right(answers(model, 2, order)))} of {len(HELD)} right")
 
 repeating = [(TRAIN[name][i], name) for i in range(2) for name in LABELS]
-start = "\n".join([INSTRUCTION, *(f"Review: {x}\n{WORD}: {name}" for x, name in repeating)])
+start = "\n".join([INSTRUCTION, *(f"{ITEM}: {x}\n{WORD}: {name}" for x, name in repeating)])
 with torch.no_grad():
-    parts = [[f"{start}\nReview: {x}\n{WORD}:" for x, _ in HELD[i:i + 12]] for i in range(0, len(HELD), 12)]
+    parts = [[f"{start}\n{ITEM}: {x}\n{WORD}:" for x, _ in HELD[i:i + 12]] for i in range(0, len(HELD), 12)]
     tokens = torch.cat([last_scores(model, part).argmax(-1) for part in parts])
 print(f"repeating order:   {sum(right(tokens))} of {len(HELD)} right")
 print("It said:", ", ".join(tok.decode(int(t)).strip() for t in tokens))

@@ -11,7 +11,7 @@ import { useReducedMotion } from '../ui/useReducedMotion';
 import { ViewControls } from '../ui/ViewControls';
 import { openResult, type AttentionResult, type OddsResult, type Result, type TuningResult } from './result';
 import { attentionPose, ShownAttention, shownAttentionLabels } from './ShownAttention';
-import { oddsPose, ShownOdds, shownOddsLabels } from './ShownOdds';
+import { marksUsed, oddsPose, ShownOdds, shownOddsLabels } from './ShownOdds';
 import { ShownTuning, shownTuningLabels, stages, tuningPose } from './ShownTuning';
 
 /** True in a notebook's output. There, the wheel must scroll the notebook, not zoom the picture. */
@@ -121,12 +121,13 @@ function OddsPage({ result }: { result: OddsResult }) {
   const last = result.stages.length - 1;
   const [stage, setStage] = useState(last);
   const pose = useMemo(() => oddsPose(result), [result]);
+  const marks = useMemo(() => marksUsed(result), [result]);
   const labels = useMemo(() => shownOddsLabels(result, stage), [result, stage]);
   const outlined = result.tokens !== undefined || result.panels.some((p) => p.mark?.some((x) => x !== null));
   return (
     <Frame
       title={`${result.title}, ${result.model}`}
-      text={result.text}
+      text={result.text + marks}
       pose={pose}
       forms={['token', 'odds', ...(outlined ? (['focus'] as const) : [])]}
       scene={<ShownOdds result={result} stage={stage} />}

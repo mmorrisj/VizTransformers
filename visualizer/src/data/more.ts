@@ -27,3 +27,10 @@ export const feedForwardPerBlock = 3 * m.width * m.feedForwardWidth;
 export const visible = (text: string) => (/^_+$/.test(text.trim()) ? 'a blank' : text.trim() || (text.includes('\n') ? '(new line)' : '(space)'));
 /** The same for a label with no tile round it: punctuation is quoted, and a line break is drawn as an arrow. */
 export const quoted = (text: string) => (/^[.,\n]+$/.test(text) ? `"${text.replaceAll('\n', '↵')}"` : visible(text));
+/** Everything that `visible` leaves out: spaces, line breaks and the number of underscores. */
+const spelled = (text: string) => text.replaceAll('\n', '↵').replaceAll(' ', '␣').replace(/_{2,}/g, (run) => `_×${run.length}`);
+/** Names for tokens shown together. Those that would look the same are spelled out. */
+export function apart(texts: readonly string[]): string[] {
+  const names = texts.map(visible);
+  return names.map((name, i) => (names.some((other, k) => k !== i && other === name && texts[k] !== texts[i]) ? spelled(texts[i]) : name));
+}
