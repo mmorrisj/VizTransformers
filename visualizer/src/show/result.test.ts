@@ -3,7 +3,8 @@ import { exerciseFor, exercises } from '../lessons/exercises';
 import { lessons } from '../lessons';
 import { openResult, readResult, type AttentionResult, type OddsResult, type TuningResult } from './result';
 import { shownAttentionLabels } from './ShownAttention';
-import { shownOddsLabels } from './ShownOdds';
+import { apart } from '../data/more';
+import { marksUsed, shownOddsLabels } from './ShownOdds';
 import { shownTuningLabels, stages } from './ShownTuning';
 
 /** The same packing as exercises/src/show.py. */
@@ -99,6 +100,15 @@ describe('a set of odds', () => {
     const r = readResult('odds', odds) as OddsResult;
     expect(shownOddsLabels(r, 0).map((l) => l.text)).toEqual(['0.4%', '60%', 'p', 'n']);
     expect(shownOddsLabels(r, 1).map((l) => l.text)).toEqual(['under 0.1%', 'p', 'n']);
+  });
+
+  it('gives tokens that differ only in spaces, line breaks or underscores different names', () => {
+    expect(apart(['.', '.\n', '.\n\n', ' for'])).toEqual(['.', '.↵', '.↵↵', 'for']);
+    expect(apart([' Paris', ' ______', ' ____', '____'])).toEqual(['Paris', '␣_×6', '␣_×4', '_×4']);
+    expect(apart([' big', 'big', ' ____'])).toEqual(['␣big', 'big', 'a blank']);
+    const r = readResult('odds', { ...odds, ...panel({ bars: [[['.', 0.3], ['.\n', 0.1]], [[' a', 1]]] }) }) as OddsResult;
+    expect(marksUsed(r)).toBe(' ↵ is a line break.');
+    expect(marksUsed(readResult('odds', odds) as OddsResult)).toBe('');
   });
 
   it('does not need a sentence, a note or an outline', () => {

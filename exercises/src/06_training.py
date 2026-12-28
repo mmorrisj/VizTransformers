@@ -18,6 +18,7 @@
 # %pip install -q "transformers>=4.56"
 
 # %%
+start = None  # the copy of the weights made below, if this has run before
 # include: setup.py
 
 # %%
@@ -73,7 +74,8 @@ for name, p in before.items():
 # the other way. `rate` sets how far.
 
 # %%
-start = {name: weight.detach().clone() for name, weight in model.named_parameters()}  # to go back to
+# A copy to go back to. The weights were published in bfloat16, so it loses nothing and takes half the memory.
+start = {name: weight.detach().to(torch.bfloat16, copy=True) for name, weight in model.named_parameters()}
 
 
 def reset():
@@ -88,7 +90,7 @@ def step(rate):
     loss.backward()
     with torch.no_grad():
         for weight in model.parameters():
-            weight -= rate * weight.grad
+            weight.sub_(weight.grad, alpha=rate)  # weight = weight - rate * gradient
     return loss.item()
 
 # %% [markdown]
@@ -158,6 +160,7 @@ def write(prompt, length=12):
     return " ".join(tok.decode(made[0, seq.shape[1]:]).split())
 
 
+reset()  # in case this cell was stopped part of the way through
 first = {name: write(prompt) for name, (prompt, _) in WATCHED.items()}
 for i in range(STEPS):
     step(RATE)

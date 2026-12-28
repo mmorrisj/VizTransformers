@@ -28,7 +28,8 @@
 # ## Predict
 #
 # **Change this.** Put some words in the list, then guess how many tokens each one becomes. Try a rare word, a name, a
-# long number and a word from another language.
+# long number and a word from another language. A piece shown as � is part of a character: some characters, such as 東,
+# are split across several tokens, and one part cannot be shown alone.
 
 # %%
 WORDS = [" trophy", "trophy", " untranslatable", " 1234567", " Schadenfreude", " fine-tuning"]
