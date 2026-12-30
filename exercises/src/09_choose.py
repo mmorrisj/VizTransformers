@@ -235,6 +235,10 @@ show("tuning", {
 # ## Look at the mistakes
 #
 # A score says how many were wrong, not why. Read them before you change anything.
+#
+# A method can score close to 0 because the model did not sort at all. In a task of your own, setting `ITEM` to
+# "Question" and `WORD` to "Answer" can lead it to answer each question. You can see this here: what it said is not
+# one of the labels. Name `WORD` after the label instead, such as "Subject" or "Type".
 
 # %%
 for name, tokens in said.items():

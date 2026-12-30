@@ -27,10 +27,19 @@ export const feedForwardPerBlock = 3 * m.width * m.feedForwardWidth;
 export const visible = (text: string) => (/^_+$/.test(text.trim()) ? 'a blank' : text.trim() || (text.includes('\n') ? '(new line)' : '(space)'));
 /** The same for a label with no tile round it: punctuation is quoted, and a line break is drawn as an arrow. */
 export const quoted = (text: string) => (/^[.,\n]+$/.test(text) ? `"${text.replaceAll('\n', '↵')}"` : visible(text));
-/** Everything that `visible` leaves out: spaces, line breaks and the number of underscores. */
-const spelled = (text: string) => text.replaceAll('\n', '↵').replaceAll(' ', '␣').replace(/_{2,}/g, (run) => `_×${run.length}`);
-/** Names for tokens shown together. Those that would look the same are spelled out. */
+/** Draws what `visible` leaves out: spaces and line breaks as marks, and a run of underscores as its length. */
+const spelled = (text: string) =>
+  text
+    .replaceAll('\n', '↵')
+    .replaceAll(' ', '␣')
+    .replace(/_+/g, (run) => (run.length === 1 ? '1 underscore' : `${run.length} underscores`));
+/** Names for tokens shown together. Those that would look the same are spelled out, with outer spaces only where they are the difference. */
 export function apart(texts: readonly string[]): string[] {
   const names = texts.map(visible);
-  return names.map((name, i) => (names.some((other, k) => k !== i && other === name && texts[k] !== texts[i]) ? spelled(texts[i]) : name));
+  return texts.map((text, i) => {
+    const alike = texts.filter((other, k) => names[k] === names[i] && other !== text);
+    if (!alike.length) return names[i];
+    const short = (t: string) => spelled(t.replace(/^ +| +$/g, ''));
+    return short(text) && !alike.some((other) => short(other) === short(text)) ? short(text) : spelled(text);
+  });
 }
