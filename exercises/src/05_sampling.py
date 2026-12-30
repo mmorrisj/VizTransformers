@@ -110,7 +110,7 @@ show("odds", {
 # The odds are for one token. A whole text needs many choices in a row, so a small difference adds up. This writes three
 # continuations with each setting.
 #
-# Without a GPU, this takes about two minutes, and the cell under "Try one change" about half a minute.
+# Without a GPU, this takes one to two minutes, and the cell under "Try one change" up to half a minute.
 #
 # **Change this.** `LENGTH` is the number of tokens to write. Fewer is quicker.
 

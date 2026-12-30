@@ -15,7 +15,7 @@ const GAP = 0.22;
 const BETWEEN = 1.1;
 const TOKENS_Y = -2.1;
 /** Longer tokens are cut, so that one of them cannot push the rest apart. */
-const LONGEST = 12;
+const LONGEST = 15;
 
 /** Small odds matter here, so they are not rounded to 0%. Only a token that top-p cut has exactly 0. */
 const small = (p: number) => (p === 0 || p >= 0.0095 ? percent(p) : p >= 0.0005 ? percent(p, 1) : 'under 0.1%');
@@ -26,7 +26,7 @@ const names = (bars: readonly (readonly [string, number])[]) => apart(bars.map((
 /** Explains the marks on spelled-out tokens, if any stage has one. */
 export function marksUsed(r: OddsResult): string {
   const all = r.panels.flatMap((p) => p.bars.flatMap(names)).join('');
-  const parts = [...(all.includes('␣') ? ['␣ is a space'] : []), ...(all.includes('↵') ? ['↵ is a line break'] : []), ...(all.includes('_×') ? ['_×4 is four underscores'] : [])];
+  const parts = [...(all.includes('␣') ? ['␣ is a space'] : []), ...(all.includes('↵') ? ['↵ is a line break'] : [])];
   return parts.length ? ` ${parts.join(', ')}.` : '';
 }
 

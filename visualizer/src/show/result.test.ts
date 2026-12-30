@@ -104,7 +104,9 @@ describe('a set of odds', () => {
 
   it('gives tokens that differ only in spaces, line breaks or underscores different names', () => {
     expect(apart(['.', '.\n', '.\n\n', ' for'])).toEqual(['.', '.↵', '.↵↵', 'for']);
-    expect(apart([' Paris', ' ______', ' ____', '____'])).toEqual(['Paris', '␣_×6', '␣_×4', '_×4']);
+    expect(apart([' Paris', ' ______', ' ____', ' __'])).toEqual(['Paris', '6 underscores', '4 underscores', '2 underscores']);
+    expect(apart([' ______', ' ____', '____', '_'])).toEqual(['6 underscores', '␣4 underscores', '4 underscores', '1 underscore']);
+    expect(apart([' ', '  '])).toEqual(['␣', '␣␣']);
     expect(apart([' big', 'big', ' ____'])).toEqual(['␣big', 'big', 'a blank']);
     const r = readResult('odds', { ...odds, ...panel({ bars: [[['.', 0.3], ['.\n', 0.1]], [[' a', 1]]] }) }) as OddsResult;
     expect(marksUsed(r)).toBe(' ↵ is a line break.');
